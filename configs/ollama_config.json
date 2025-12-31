@@ -1,0 +1,46 @@
+{
+    "model": "llava:7b-q4_0",
+    "base_url": "http://localhost:11434",
+    "timeout": 120,
+    "generation_config": {
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "max_tokens": 512,
+        "stop": [
+            "</s>",
+            "Human:",
+            "Assistant:"
+        ]
+    },
+    "prompts": {
+        "spatial_analysis": "You are an expert spatial reasoning AI analyzing a 3D indoor scene.\n\nQuestion: {question}\n\nInstructions:\n1. Carefully analyze the room layout, furniture positions, and available spaces\n2. Consider practical constraints (traffic flow, outlet locations, natural light)\n3. Provide specific location recommendations with reasoning\n\nPlease analyze and respond:",
+        "topdown_analysis": "You are analyzing a top-down view of an indoor space.\n\nThe image shows:\n- Room layout from above (bird's eye view)\n- Furniture and object positions\n- Empty spaces and pathways\n\nTask: {query}\n\nAnalyze the layout and provide:\n1. Optimal location (describe relative position)\n2. Approximate coordinates if possible (as percentage of room dimensions)\n3. Reasoning considering available space, traffic flow, and functional requirements\n\nRespond in clear, structured format.",
+        "object_description": "Describe the objects and spatial layout shown in this image. Be specific about positions and relationships between objects."
+    },
+    "models": {
+        "llava_7b": {
+            "name": "llava:7b-q4_0",
+            "description": "LLaVA 1.5 7B (4-bit quantized)",
+            "memory_usage": "~4GB",
+            "recommended_for": "General use, fast inference"
+        },
+        "llava_13b": {
+            "name": "llava:13b",
+            "description": "LLaVA 1.5 13B (full precision)",
+            "memory_usage": "~13GB",
+            "recommended_for": "Better accuracy, slower inference"
+        },
+        "bakllava": {
+            "name": "bakllava",
+            "description": "BakLLaVA - Better OCR capabilities",
+            "memory_usage": "~7GB",
+            "recommended_for": "Text-heavy scenes"
+        }
+    },
+    "memory_optimization": {
+        "enable_gradient_checkpointing": true,
+        "max_batch_size": 1,
+        "use_8bit": false,
+        "use_4bit": true
+    }
+}

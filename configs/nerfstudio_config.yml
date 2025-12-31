@@ -1,0 +1,109 @@
+# NerfStudio LERF Configuration
+# Optimized for GPU memory efficiency
+
+method_name: lerf
+
+# Trainer Configuration
+trainer:
+  max_num_iterations: 30000
+  mixed_precision: true
+  gradient_accumulation_steps: 1
+  
+  steps_per_eval_batch: 500
+  steps_per_eval_image: 500
+  steps_per_eval_all_images: 25000
+  
+  steps_per_save: 2000
+  
+# Pipeline Configuration
+pipeline:
+  _target: nerfstudio.pipelines.base_pipeline.VanillaPipeline
+  
+  datamanager:
+    _target: nerfstudio.data.datamanagers.base_datamanager.VanillaDataManager
+    dataparser:
+      _target: nerfstudio.data.dataparsers.nerfstudio_dataparser.NerfstudioDataParserConfig
+      
+    train_num_rays_per_batch: 4096  # Reduce for low VRAM
+    eval_num_rays_per_batch: 2048
+    
+    camera_optimizer:
+      mode: "SO3xR3"
+      optimizer:
+        lr: 6.0e-4
+        eps: 1.0e-8
+        max_iters: 100
+    
+    pixel_sampler:
+      _target: nerfstudio.data.pixel_samplers.PixelSamplerConfig
+      num_rays_per_batch: 4096
+  
+  model:
+    _target: nerfstudio.models.lerf.LERFModel
+    
+    # Scene Bounds
+    scene_contraction_order: inf
+    
+    # Proposal Network
+    num_proposal_iterations: 2
+    num_nerf_samples_per_ray: 48  # Reduced for memory
+    num_proposal_samples_per_ray: [128, 64]  # Reduced for memory
+    
+    # CLIP Configuration
+    clip_model_type: "ViT-B/16"
+    clip_n_dims: 512
+    
+    # Language Field
+    lerf_num_samples: 24
+    hashgrid_levels: 4
+    hashgrid_resolutions: [32, 64, 128, 256]
+    hashgrid_max_res: 2048
+    
+    # Regularization
+    interlevel_loss_mult: 1.0
+    distortion_loss_mult: 0.002
+    
+    # Rendering
+    background_color: "white"
+    use_gradient_scaling: false
+    
+# Optimizers
+optimizers:
+  proposal_networks:
+    optimizer:
+      lr: 0.01
+      eps: 1.0e-15
+    scheduler:
+      lr_final: 0.0001
+      max_steps: 30000
+  
+  fields:
+    optimizer:
+      lr: 0.01
+      eps: 1.0e-15
+    scheduler:
+      lr_final: 0.0001
+      max_steps: 30000
+
+# Viewer Configuration
+viewer:
+  relative_log_filename: "viewer_log_filename.txt"
+  websocket_port: 7007
+  websocket_host: "0.0.0.0"
+  num_rays_per_chunk: 4096
+  max_num_display_images: 512
+  quit_on_train_completion: true
+  
+# Logging
+logging:
+  relative_log_dir: "."
+  steps_per_log: 100
+  max_buffer_size: 20
+  
+# Machine Configuration
+machine:
+  seed: 42
+  num_gpus: 1
+  num_machines: 1
+  machine_rank: 0
+  dist_url: "auto"
